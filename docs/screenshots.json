@@ -1,0 +1,377 @@
+{
+    "clock": "2026-10-14T21:40:00+03:00",
+    "files": ["docs/pictures"],
+    "states": {
+        "camera.front_door": {
+            "state": "streaming",
+            "attributes": { "friendly_name": "Front door", "client_id": "frigate", "camera_name": "front_door" }
+        },
+        "binary_sensor.front_door_person_occupancy": { "state": "off", "attributes": { "friendly_name": "Front door person occupancy" } },
+        "binary_sensor.front_door_car_occupancy": { "state": "off", "attributes": { "friendly_name": "Front door car occupancy" } },
+        "binary_sensor.front_door_dog_occupancy": { "state": "off", "attributes": { "friendly_name": "Front door dog occupancy" } },
+        "binary_sensor.front_door_bark_sound": { "state": "off", "attributes": { "friendly_name": "Front door bark sound" } },
+        "camera.driveway": {
+            "state": "streaming",
+            "attributes": { "friendly_name": "Driveway", "client_id": "frigate", "camera_name": "driveway" }
+        },
+        "binary_sensor.driveway_person_occupancy": { "state": "off", "attributes": { "friendly_name": "Driveway person occupancy" } },
+        "binary_sensor.driveway_car_occupancy": { "state": "off", "attributes": { "friendly_name": "Driveway car occupancy" } },
+        "camera.garden": {
+            "state": "streaming",
+            "attributes": { "friendly_name": "Garden", "client_id": "frigate", "camera_name": "garden" }
+        },
+        "binary_sensor.garden_person_occupancy": { "state": "off", "attributes": { "friendly_name": "Garden person occupancy" } },
+        "binary_sensor.garden_dog_occupancy": { "state": "off", "attributes": { "friendly_name": "Garden dog occupancy" } },
+        "binary_sensor.garden_cat_occupancy": { "state": "off", "attributes": { "friendly_name": "Garden cat occupancy" } },
+        "person.emma": { "state": "home", "attributes": { "friendly_name": "Emma" } },
+        "person.noah": { "state": "home", "attributes": { "friendly_name": "Noah" } }
+    },
+    "entities": {
+        "camera.front_door": { "platform": "frigate", "device_id": "front_door", "name": null },
+        "binary_sensor.front_door_person_occupancy": { "platform": "frigate", "device_id": "front_door", "name": "person occupancy" },
+        "binary_sensor.front_door_car_occupancy": { "platform": "frigate", "device_id": "front_door", "name": "car occupancy" },
+        "binary_sensor.front_door_dog_occupancy": { "platform": "frigate", "device_id": "front_door", "name": "dog occupancy" },
+        "binary_sensor.front_door_bark_sound": { "platform": "frigate", "device_id": "front_door", "name": "bark sound" },
+        "camera.driveway": { "platform": "frigate", "device_id": "driveway", "name": null },
+        "binary_sensor.driveway_person_occupancy": { "platform": "frigate", "device_id": "driveway", "name": "person occupancy" },
+        "binary_sensor.driveway_car_occupancy": { "platform": "frigate", "device_id": "driveway", "name": "car occupancy" },
+        "camera.garden": { "platform": "frigate", "device_id": "garden", "name": null },
+        "binary_sensor.garden_person_occupancy": { "platform": "frigate", "device_id": "garden", "name": "person occupancy" },
+        "binary_sensor.garden_dog_occupancy": { "platform": "frigate", "device_id": "garden", "name": "dog occupancy" },
+        "binary_sensor.garden_cat_occupancy": { "platform": "frigate", "device_id": "garden", "name": "cat occupancy" }
+    },
+    "devices": { "front_door": { "name": "Front door" }, "driveway": { "name": "Driveway" }, "garden": { "name": "Garden" } },
+    "commands": {
+        "config/entity_registry/get_entries": [
+            {
+                "result": {
+                    "camera.front_door": { "unique_id": "made:camera:front_door" },
+                    "binary_sensor.front_door_person_occupancy": { "unique_id": "made:occupancy_sensor:front_door_person" },
+                    "binary_sensor.front_door_car_occupancy": { "unique_id": "made:occupancy_sensor:front_door_car" },
+                    "binary_sensor.front_door_dog_occupancy": { "unique_id": "made:occupancy_sensor:front_door_dog" },
+                    "binary_sensor.front_door_bark_sound": { "unique_id": "made:audio_sensor:front_door_bark" },
+                    "camera.driveway": { "unique_id": "made:camera:driveway" },
+                    "binary_sensor.driveway_person_occupancy": { "unique_id": "made:occupancy_sensor:driveway_person" },
+                    "binary_sensor.driveway_car_occupancy": { "unique_id": "made:occupancy_sensor:driveway_car" },
+                    "camera.garden": { "unique_id": "made:camera:garden" },
+                    "binary_sensor.garden_person_occupancy": { "unique_id": "made:occupancy_sensor:garden_person" },
+                    "binary_sensor.garden_dog_occupancy": { "unique_id": "made:occupancy_sensor:garden_dog" },
+                    "binary_sensor.garden_cat_occupancy": { "unique_id": "made:occupancy_sensor:garden_cat" }
+                }
+            }
+        ],
+        "frigate/reviews/get": [
+            {
+                "result": [
+                    {
+                        "id": "r-1791933840.0-made0",
+                        "camera": "garden",
+                        "start_time": 1791933840,
+                        "end_time": 1791933875,
+                        "severity": "detection",
+                        "data": { "objects": ["cat"], "detections": ["1791933840.0-made0"] }
+                    },
+                    {
+                        "id": "r-1791952200.0-made1",
+                        "camera": "front_door",
+                        "start_time": 1791952200,
+                        "end_time": 1791952235,
+                        "severity": "alert",
+                        "data": { "objects": ["person"], "detections": ["1791952200.0-made1"] }
+                    },
+                    {
+                        "id": "r-1791954540.0-made2",
+                        "camera": "driveway",
+                        "start_time": 1791954540,
+                        "end_time": 1791954575,
+                        "severity": "alert",
+                        "data": { "objects": ["person"], "detections": ["1791954540.0-made2"] }
+                    },
+                    {
+                        "id": "r-1791963360.0-made3",
+                        "camera": "driveway",
+                        "start_time": 1791963360,
+                        "end_time": 1791963395,
+                        "severity": "alert",
+                        "data": { "objects": ["car"], "detections": ["1791963360.0-made3"] }
+                    },
+                    {
+                        "id": "r-1791963720.0-made4",
+                        "camera": "front_door",
+                        "start_time": 1791963720,
+                        "end_time": 1791963755,
+                        "severity": "alert",
+                        "data": { "objects": ["person"], "detections": ["1791963720.0-made4"] }
+                    },
+                    {
+                        "id": "r-1791971640.0-made5",
+                        "camera": "front_door",
+                        "start_time": 1791971640,
+                        "end_time": 1791971675,
+                        "severity": "detection",
+                        "data": { "audio": ["bark"] }
+                    },
+                    {
+                        "id": "r-1791976680.0-made6",
+                        "camera": "garden",
+                        "start_time": 1791976680,
+                        "end_time": 1791976715,
+                        "severity": "detection",
+                        "data": { "objects": ["dog"], "detections": ["1791976680.0-made6"] }
+                    },
+                    {
+                        "id": "r-1791982440.0-made7",
+                        "camera": "driveway",
+                        "start_time": 1791982440,
+                        "end_time": 1791982475,
+                        "severity": "alert",
+                        "data": { "objects": ["person"], "detections": ["1791982440.0-made7"] }
+                    },
+                    {
+                        "id": "r-1791984960.0-made8",
+                        "camera": "front_door",
+                        "start_time": 1791984960,
+                        "end_time": 1791984995,
+                        "severity": "alert",
+                        "data": { "objects": ["person"], "detections": ["1791984960.0-made8"] }
+                    },
+                    {
+                        "id": "r-1791987840.0-made9",
+                        "camera": "garden",
+                        "start_time": 1791987840,
+                        "end_time": 1791987875,
+                        "severity": "alert",
+                        "data": { "objects": ["person"], "detections": ["1791987840.0-made9"] }
+                    },
+                    {
+                        "id": "r-1791993240.0-made10",
+                        "camera": "driveway",
+                        "start_time": 1791993240,
+                        "end_time": 1791993275,
+                        "severity": "alert",
+                        "data": { "objects": ["car"], "detections": ["1791993240.0-made10"] }
+                    },
+                    {
+                        "id": "r-1791994680.0-made11",
+                        "camera": "front_door",
+                        "start_time": 1791994680,
+                        "end_time": 1791994715,
+                        "severity": "alert",
+                        "data": { "objects": ["person"], "detections": ["1791994680.0-made11"] }
+                    },
+                    {
+                        "id": "r-1792000080.0-made12",
+                        "camera": "front_door",
+                        "start_time": 1792000080,
+                        "end_time": 1792000115,
+                        "severity": "alert",
+                        "data": { "objects": ["person"], "detections": ["1792000080.0-made12"] }
+                    }
+                ]
+            }
+        ],
+        "frigate/events/get": [
+            {
+                "result": [
+                    {
+                        "id": "1791933840.0-made0",
+                        "label": "cat",
+                        "has_snapshot": true,
+                        "data": { "top_score": 0.84, "box": [0.55, 0.38, 0.14, 0.5] }
+                    },
+                    {
+                        "id": "1791952200.0-made1",
+                        "label": "person",
+                        "has_snapshot": true,
+                        "data": { "top_score": 0.84, "box": [0.35, 0.38, 0.14, 0.5] }
+                    },
+                    {
+                        "id": "1791954540.0-made2",
+                        "label": "person",
+                        "has_snapshot": true,
+                        "data": { "top_score": 0.84, "box": [0.33, 0.38, 0.14, 0.5] }
+                    },
+                    {
+                        "id": "1791963360.0-made3",
+                        "label": "car",
+                        "has_snapshot": true,
+                        "data": { "top_score": 0.84, "box": [0.43, 0.38, 0.14, 0.5] }
+                    },
+                    {
+                        "id": "1791963720.0-made4",
+                        "label": "person",
+                        "has_snapshot": true,
+                        "data": { "top_score": 0.84, "box": [0.38, 0.38, 0.14, 0.5] }
+                    },
+                    {
+                        "id": "1791976680.0-made6",
+                        "label": "dog",
+                        "has_snapshot": true,
+                        "data": { "top_score": 0.84, "box": [0.33, 0.38, 0.14, 0.5] }
+                    },
+                    {
+                        "id": "1791982440.0-made7",
+                        "label": "person",
+                        "has_snapshot": true,
+                        "data": { "top_score": 0.84, "box": [0.48000000000000004, 0.38, 0.14, 0.5] }
+                    },
+                    {
+                        "id": "1791984960.0-made8",
+                        "label": "person",
+                        "has_snapshot": true,
+                        "data": { "top_score": 0.84, "box": [0.29, 0.38, 0.14, 0.5] }
+                    },
+                    {
+                        "id": "1791987840.0-made9",
+                        "label": "person",
+                        "has_snapshot": true,
+                        "data": { "top_score": 0.84, "box": [0.53, 0.38, 0.14, 0.5] }
+                    },
+                    {
+                        "id": "1791993240.0-made10",
+                        "label": "car",
+                        "has_snapshot": true,
+                        "data": { "top_score": 0.84, "box": [0.39, 0.38, 0.14, 0.5] }
+                    },
+                    {
+                        "id": "1791994680.0-made11",
+                        "label": "person",
+                        "has_snapshot": true,
+                        "data": { "top_score": 0.84, "box": [0.43, 0.38, 0.14, 0.5] }
+                    },
+                    {
+                        "id": "1792000080.0-made12",
+                        "label": "person",
+                        "has_snapshot": true,
+                        "data": { "top_score": 0.84, "box": [0.33, 0.38, 0.14, 0.5] }
+                    }
+                ]
+            }
+        ],
+        "history/history_during_period": [
+            {
+                "result": {
+                    "person.emma": [
+                        { "s": "home", "lu": 1791925200 },
+                        { "s": "not_home", "lu": 1791954720 },
+                        { "s": "home", "lu": 1791982260 }
+                    ],
+                    "person.noah": [
+                        { "s": "home", "lu": 1791925200 },
+                        { "s": "not_home", "lu": 1791952380 },
+                        { "s": "home", "lu": 1792000260 }
+                    ],
+                    "camera.front_door": [{ "s": "streaming", "lu": 1791925200 }],
+                    "camera.driveway": [{ "s": "streaming", "lu": 1791925200 }],
+                    "camera.garden": [
+                        { "s": "streaming", "lu": 1791925200 },
+                        { "s": "unavailable", "lu": 1791939960 },
+                        { "s": "streaming", "lu": 1791947880 }
+                    ]
+                }
+            }
+        ],
+        "auth/sign_path": [
+            {
+                "with": { "path": "/api/frigate/frigate/snapshot/1791933840.0-made0?crop=0&bbox=0&timestamp=0&height=480" },
+                "result": { "path": "/local/pictures/01-cat.svg" }
+            },
+            {
+                "with": { "path": "/api/frigate/frigate/snapshot/1791952200.0-made1?crop=0&bbox=0&timestamp=0&height=480" },
+                "result": { "path": "/local/pictures/02-person.svg" }
+            },
+            {
+                "with": { "path": "/api/frigate/frigate/snapshot/1791954540.0-made2?crop=0&bbox=0&timestamp=0&height=480" },
+                "result": { "path": "/local/pictures/03-person.svg" }
+            },
+            {
+                "with": { "path": "/api/frigate/frigate/snapshot/1791963360.0-made3?crop=0&bbox=0&timestamp=0&height=480" },
+                "result": { "path": "/local/pictures/04-car.svg" }
+            },
+            {
+                "with": { "path": "/api/frigate/frigate/snapshot/1791963720.0-made4?crop=0&bbox=0&timestamp=0&height=480" },
+                "result": { "path": "/local/pictures/05-person.svg" }
+            },
+            {
+                "with": { "path": "/api/frigate/frigate/clips/review/thumb-front_door-r-1791971640.0-made5.webp" },
+                "result": { "path": "/local/pictures/06-bark.svg" }
+            },
+            {
+                "with": { "path": "/api/frigate/frigate/snapshot/1791976680.0-made6?crop=0&bbox=0&timestamp=0&height=480" },
+                "result": { "path": "/local/pictures/07-dog.svg" }
+            },
+            {
+                "with": { "path": "/api/frigate/frigate/snapshot/1791982440.0-made7?crop=0&bbox=0&timestamp=0&height=480" },
+                "result": { "path": "/local/pictures/08-person.svg" }
+            },
+            {
+                "with": { "path": "/api/frigate/frigate/snapshot/1791984960.0-made8?crop=0&bbox=0&timestamp=0&height=480" },
+                "result": { "path": "/local/pictures/09-person.svg" }
+            },
+            {
+                "with": { "path": "/api/frigate/frigate/snapshot/1791987840.0-made9?crop=0&bbox=0&timestamp=0&height=480" },
+                "result": { "path": "/local/pictures/10-person.svg" }
+            },
+            {
+                "with": { "path": "/api/frigate/frigate/snapshot/1791993240.0-made10?crop=0&bbox=0&timestamp=0&height=480" },
+                "result": { "path": "/local/pictures/11-car.svg" }
+            },
+            {
+                "with": { "path": "/api/frigate/frigate/snapshot/1791994680.0-made11?crop=0&bbox=0&timestamp=0&height=480" },
+                "result": { "path": "/local/pictures/12-person.svg" }
+            },
+            {
+                "with": { "path": "/api/frigate/frigate/snapshot/1792000080.0-made12?crop=0&bbox=0&timestamp=0&height=480" },
+                "result": { "path": "/local/pictures/13-person.svg" }
+            }
+        ]
+    },
+    "shots": [
+        {
+            "name": "people",
+            "width": 500,
+            "card": {
+                "type": "custom:camera-day-card",
+                "cameras": [{ "entity": "camera.front_door" }, { "entity": "camera.driveway" }, { "entity": "camera.garden" }],
+                "people": ["person.emma", "person.noah"]
+            }
+        },
+        {
+            "name": "types",
+            "width": 500,
+            "card": {
+                "type": "custom:camera-day-card",
+                "cameras": [{ "entity": "camera.front_door" }, { "entity": "camera.driveway" }, { "entity": "camera.garden" }],
+                "people": ["person.emma", "person.noah"],
+                "kinds": {
+                    "own": { "shown": true },
+                    "car": { "shown": true },
+                    "dog": { "shown": true },
+                    "cat": { "shown": true },
+                    "bark": { "shown": true }
+                }
+            }
+        },
+        {
+            "name": "picture",
+            "width": 500,
+            "card": {
+                "type": "custom:camera-day-card",
+                "cameras": [{ "entity": "camera.front_door" }, { "entity": "camera.driveway" }, { "entity": "camera.garden" }],
+                "people": ["person.emma", "person.noah"]
+            },
+            "clicks": [{ "selector": ".tile" }]
+        },
+        {
+            "name": "pictures",
+            "width": 500,
+            "card": {
+                "type": "custom:camera-day-card",
+                "cameras": [{ "entity": "camera.front_door" }, { "entity": "camera.driveway" }, { "entity": "camera.garden" }],
+                "people": ["person.emma", "person.noah"],
+                "hide": ["days", "kinds", "timelines"],
+                "picture_rows": 3
+            }
+        }
+    ]
+}

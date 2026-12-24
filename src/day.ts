@@ -1,12 +1,14 @@
-// What a day's review items, events and states mean, apart from how the card draws it. Times are in seconds, as Frigate
-// and Home Assistant's history give them.
-
-/** What the pills choose between. `own` are the people seen as someone of the household came or left. */
-export type Kind = "person" | "own" | "car" | "bark";
+/**
+ * What a day's review items, events and states mean, apart from how the card draws it. Times are in seconds, as Frigate
+ * and Home Assistant's history give them.
+ */
+import { OWN, PERSON } from "./kinds";
+import type { Kind } from "./kinds";
 
 /** A review item from Frigate's `/api/review`. */
 export interface Review {
     id: string;
+    /** Frigate's name for the camera in the answer, and the camera's entity once the card has it. */
     camera: string;
     start_time: number;
     /** null while it goes on */
@@ -42,7 +44,8 @@ export interface Move {
 /** One or more review items of a kind on one camera, close enough to each other to be one visit. */
 export interface Visit {
     key: string;
-    kind: Kind;
+    /** The kind's label. */
+    kind: string;
     camera: string;
     start: number;
     end: number;
@@ -63,29 +66,6 @@ const COMING = { before: 5 * 60, after: 10 * 60 };
 /** Outages this close to each other are drawn as one, and what is then still this short isn't drawn. */
 const OUTAGE_GAP = 10 * 60;
 const OUTAGE_LEAST = 3 * 60;
-
-/** The start of the day `back` days ago, on the device's clock. */
-export function dayStart(now: Date, back: number): number {
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back).getTime() / 1000;
-}
-
-export function clock(time: number): string {
-    const date = new Date(time * 1000);
-    return `${date.getHours()}.${String(date.getMinutes()).padStart(2, "0")}`;
-}
-
-export function dayName(now: Date, back: number): string {
-    if (back === 0) return "Tänään";
-    if (back === 1) return "Eilen";
-    const date = new Date(dayStart(now, back) * 1000);
-    return `${["su", "ma", "ti", "ke", "to", "pe", "la"][date.getDay()]} ${date.getDate()}.${date.getMonth() + 1}.`;
-}
-
-function kindOf({ severity, data }: Review): Exclude<Kind, "own"> | undefined {
-    if (severity === "alert" && data.objects?.includes("person")) return "person";
-    if (severity === "alert" && data.objects?.includes("car")) return "car";
-    return data.audio?.includes("bark") ? "bark" : undefined;
-}
 
 /** Whether a person was home, change by change. A tracker that knows nothing for a while changes nothing. */
 function known(states: HistoryState[]): HistoryState[] {
@@ -108,8 +88,27 @@ function near(move: Move, start: number, end: number): boolean {
     return end >= move.at - before && start <= move.at + after;
 }
 
-/** The day's visits, the newest first. `away` are the cameras elsewhere, where a move at home means nothing. */
-export function visitsOf(reviews: Review[], moves: Move[], away: Set<string>, now: number): Visit[] {
+/** Each one's move nearest to a visit, as a phone at the edge of home comes and goes a few times in a row. */
+function movesNear(moves: Move[], { start, end }: Visit): Move[] {
+    const nearest = new Map<string, Move>();
+    for (const move of moves.filter((move) => near(move, start, end))) {
+        const other = nearest.get(move.person);
+        if (!other || Math.abs(move.at - start) < Math.abs(other.at - start)) nearest.set(move.person, move);
+    }
+    return [...nearest.values()];
+}
+
+/**
+ * The labels a review item is about. Frigate adds "-verified" to an object it has recognized, such as a face it knows,
+ * and writes a car with a known logo by the logo, so the label is also read from the tracked objects themselves.
+ */
+function labelsIn({ data }: Review, objects: Map<string, TrackedObject>): Set<string> {
+    const tracked = (data.detections ?? []).flatMap((id) => objects.get(id)?.label ?? []);
+    return new Set([...(data.objects ?? []).map((label) => label.replace(/-verified$/, "")), ...(data.audio ?? []), ...tracked]);
+}
+
+/** The review items as visits, the oldest first. `kindOf` gives an item's kind, or none to leave it out. */
+function grouped(reviews: Review[], now: number, kindOf: (review: Review) => string | undefined): Visit[] {
     const visits: Visit[] = [];
     const last = new Map<string, Visit>();
     for (const review of [...reviews].sort((a, b) => a.start_time - b.start_time)) {
@@ -127,18 +126,43 @@ export function visitsOf(reviews: Review[], moves: Move[], away: Set<string>, no
         last.set(series, visit);
         visits.push(visit);
     }
-    for (const visit of visits) {
-        if (visit.kind !== "person" || away.has(visit.camera)) continue;
-        // A phone at the edge of home comes and goes a few times in a row, so each one's nearest move speaks for them.
-        const nearest = new Map<string, Move>();
-        for (const move of moves.filter((move) => near(move, visit.start, visit.end))) {
-            const other = nearest.get(move.person);
-            if (!other || Math.abs(move.at - visit.start) < Math.abs(other.at - visit.start)) nearest.set(move.person, move);
+    return visits;
+}
+
+export interface DayData {
+    reviews: Review[];
+    objects: Map<string, TrackedObject>;
+    moves: Move[];
+    /** The cameras elsewhere, where a move at home means nothing. */
+    away: Set<string>;
+    now: number;
+}
+
+/**
+ * The day's visits of the kinds that are on, the newest first. An item with several labels is of the first kind that is
+ * on, so a car someone gets out of is a person, and a car while the people are off.
+ */
+export function visitsOf({ reviews, objects, moves, away, now }: DayData, kinds: Kind[], on: Set<string>): Visit[] {
+    const labels = new Map(reviews.map((review) => [review, labelsIn(review, objects)]));
+    const has = (review: Review, label: string, { alertsOnly }: Kind) =>
+        labels.get(review)!.has(label) && (!alertsOnly || review.severity === "alert");
+    // The household's sightings are found among everyone's first, whichever of the two are on.
+    const own = new Map<Review, Move[]>();
+    const household = kinds.find(({ label }) => label === OWN);
+    if (household) {
+        for (const visit of grouped(reviews, now, (review) => (has(review, PERSON, household) ? OWN : undefined))) {
+            const near = away.has(visit.camera) ? [] : movesNear(moves, visit);
+            if (near.length) visit.reviews.forEach((review) => own.set(review, near));
         }
-        visit.moves = [...nearest.values()];
-        if (visit.moves.length) visit.kind = "own";
     }
-    return visits.sort((a, b) => b.start - a.start);
+    const isOf = (review: Review, kind: Kind) => {
+        if (kind.label === OWN) return own.has(review);
+        return has(review, kind.label, kind) && !(kind.label === PERSON && own.has(review));
+    };
+    const chosen = kinds.filter(({ label }) => on.has(label));
+    return grouped(reviews, now, (review) => chosen.find((kind) => isOf(review, kind))?.label)
+        .map((visit) => ({ ...visit, moves: visit.kind === OWN ? own.get(visit.reviews[0]!)! : [] }))
+        .sort((a, b) => b.start - a.start);
 }
 
 /** When every one of the entities was in a state that passes the test. One with no history never does. */
@@ -162,7 +186,7 @@ export function emptyHome(people: HistoryState[][], from: number, to: number): S
     return together(people.map(known), (state) => state !== "" && state !== "home", from, to);
 }
 
-/** When none of a lane's cameras gave a picture. Drops one after another are one outage, and a lone short one is none. */
+/** When none of a timeline's cameras gave a picture. Drops one after another are one outage, and a lone short one is none. */
 export function outagesOf(cameras: HistoryState[][], from: number, to: number): Span[] {
     const joined: Span[] = [];
     for (const [start, end] of together(cameras, (state) => state === "unavailable", from, to)) {
@@ -175,7 +199,7 @@ export function outagesOf(cameras: HistoryState[][], from: number, to: number): 
 
 /** The visit's clearest picture: a large and certain object rather than a small or doubtful one. */
 export function bestObject(visit: Visit, objects: Map<string, TrackedObject>): TrackedObject | undefined {
-    const label = visit.kind === "own" ? "person" : visit.kind;
+    const label = visit.kind === OWN ? PERSON : visit.kind;
     const worth = ({ data }: TrackedObject) => (data.top_score ?? 0) * Math.sqrt(data.box![2] * data.box![3]);
     return visit.reviews
         .flatMap(({ data }) => data.detections ?? [])
@@ -184,13 +208,13 @@ export function bestObject(visit: Visit, objects: Map<string, TrackedObject>): T
         .reduce<TrackedObject | undefined>((best, object) => (best && worth(best) >= worth(object) ? best : object), undefined);
 }
 
-/** The most pictures at once. With more visits than this, the last place leads to the rest. */
-const PAGE = 9;
+/** The most pictures at once: three rows of them, or two in a card whose pictures have only two of its rows. */
+export const mostPictures = (pictureRows: number): number => (pictureRows < 3 ? 6 : 9);
 
-/** The visits on a page of the mosaic, and the ones left for the pages after it. */
-export function pageOf<T>(visits: T[], page: number): { shown: T[]; left: T[] } {
-    const rest = visits.slice(page * (PAGE - 1));
-    return rest.length > PAGE ? { shown: rest.slice(0, PAGE - 1), left: rest.slice(PAGE - 1) } : { shown: rest, left: [] };
+/** The visits on a page of the mosaic, and the ones left for the pages after it, which its last place leads to. */
+export function pageOf<T>(visits: T[], page: number, most: number): { shown: T[]; left: T[] } {
+    const rest = visits.slice(page * (most - 1));
+    return rest.length > most ? { shown: rest.slice(0, most - 1), left: rest.slice(most - 1) } : { shown: rest, left: [] };
 }
 
 /** The mosaic's columns and rows by the number of pictures, and how many of each the first, the newest, takes. */
